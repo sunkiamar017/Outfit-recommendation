@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import './App.css';
 
+// Configure axios to use the deployed backend URL
+const API_BASE_URL = 'https://outfit-recommendation-ild7.onrender.com';
+axios.defaults.baseURL = API_BASE_URL;
+
 interface OutfitItem {
   product_id: number;
   product_name: string;

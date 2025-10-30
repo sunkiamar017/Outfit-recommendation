@@ -14,9 +14,16 @@ app = FastAPI(title="Outfit Recommendation API")
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "*",  # Allow all origins for development
+        "http://localhost:3000",  # React development server
+        "https://localhost:3000",  # React development server with HTTPS
+        "https://*.vercel.app",  # Vercel deployments
+        "https://*.netlify.app",  # Netlify deployments
+        "https://*.github.io",  # GitHub Pages
+    ],
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
