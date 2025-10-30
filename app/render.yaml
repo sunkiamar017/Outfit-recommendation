@@ -1,0 +1,106 @@
+services:
+  # FastAPI Backend Service
+  - type: web
+    name: outfit-recommender-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+    
+    # Auto-scaling configuration
+    autoDeploy: true
+    
+    # Health check
+    healthCheck:
+      path: /health
+      checkInterval: 30
+      timeout: 10
+      gracePeriod: 60
+    
+    # Environment variables
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: PORT
+        value: 10000
+      - key: PYTHONPATH
+        value: /opt/render/project/src
+
+# Static file serving configuration (if needed)
+disk:
+  name: outfit-data
+  sizeGB: 1
+  mountPath: /opt/render/project/data
+
+# Build and deployment settings
+build:
+  # Use the latest stable Python version
+  pythonVersion: 3.11.0
+  
+  # Install dependencies
+  commands:
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+    
+  # Copy data files
+  copy:
+    - source: data/
+      destination: /opt/render/project/data/
+
+# Runtime configuration
+runtime:
+  # Set working directory
+  workingDir: /opt/render/project/src
+  
+  # Python path
+  pythonPath: /opt/render/project/src
+  
+  # Environment variables
+  env:
+    - name: PYTHONPATH
+      value: /opt/render/project/src
+    - name: PORT
+      value: 10000
+    - name: PYTHONUNBUFFERED
+      value: "1"
+    - name: RENDER
+      value: "true"
+
+# Health check endpoint configuration
+health:
+  path: /health
+  interval: 30
+  timeout: 10
+  retries: 3
+  startPeriod: 60
+
+# Scaling configuration
+scaling:
+  minInstances: 1
+  maxInstances: 3
+  targetMemoryUtilization: 75
+  targetCPUUtilization: 75
+
+# Network configuration
+network:
+  port: 10000
+  protocol: HTTP
+  forwardedHeaders:
+    - X-Forwarded-For
+    - X-Forwarded-Proto
+    - X-Forwarded-Host
+
+# Security headers
+headers:
+  - name: X-Content-Type-Options
+    value: nosniff
+  - name: X-Frame-Options
+    value: DENY
+  - name: X-XSS-Protection
+    value: "1; mode=block"
+  - name: Strict-Transport-Security
+    value: "max-age=31536000; includeSubDomains"
